@@ -152,44 +152,106 @@ export function Skills() {
     );
   }, []);
 
-  const handleWeaponClick = (weapon: SkillWeapon) => {
+  const handleWeaponClick = (weapon: SkillWeapon, index: number) => {
     setActiveWeapon(weapon);
 
-    // Trigger full screen slash line animation
+    // Get the card element from cardsRef
+    const cardEl = cardsRef.current[index];
+    if (!cardEl) return;
+
+    // Trigger screen shake effect on the card
+    cardEl.classList.add("screen-shake");
+    setTimeout(() => {
+      cardEl.classList.remove("screen-shake");
+    }, 300);
+    
+    // Animate the actual weapon wrapper element to perform a custom attack strike / swing animation
+    const weaponWrapper = cardEl.querySelector(".weapon-animation-wrapper");
+    if (weaponWrapper) {
+      gsap.killTweensOf(weaponWrapper);
+      
+      const wName = weapon.name;
+      if (wName === "React" || wName === "DSA in Java") {
+        // Katana / Battleaxe swing: Wind-up (pull back) then fast diagonal slash strike forward
+        gsap.timeline()
+          .fromTo(weaponWrapper, 
+            { rotate: 0, scale: 1, x: 0, y: 0, transformOrigin: "center" }, 
+            { rotate: -35, scale: 0.9, duration: 0.08, ease: "power1.out" }
+          )
+          .to(weaponWrapper, 
+            { rotate: 45, scale: 1.3, x: 20, y: 20, duration: 0.12, ease: "power3.in", transformOrigin: "center" }
+          )
+          .to(weaponWrapper, 
+            { rotate: 0, scale: 1, x: 0, y: 0, duration: 0.4, ease: "back.out(1.5)", transformOrigin: "center" }
+          );
+      } else if (wName === "GSAP" || wName === "TypeScript") {
+        // Shaolin Staff / Nunchaku fast spin
+        gsap.timeline()
+          .to(weaponWrapper, { rotate: 360, duration: 0.45, ease: "power2.inOut", transformOrigin: "center" })
+          .set(weaponWrapper, { clearProps: "rotate,transformOrigin" });
+      } else if (wName === "Tailwind CSS") {
+        // Iron Shield block impact animation (scale up slightly and shudder violently)
+        gsap.timeline()
+          .to(weaponWrapper, { scale: 1.25, duration: 0.08, ease: "power2.out", transformOrigin: "center" })
+          .to(weaponWrapper, { x: -6, duration: 0.04, repeat: 5, yoyo: true })
+          .to(weaponWrapper, { scale: 1, x: 0, duration: 0.2, ease: "power2.inOut", transformOrigin: "center" });
+      } else if (wName === "Next.js" || wName === "Node.js") {
+        // Kunai / Sais launch/thrust strike (pulls back and drives down-forward)
+        gsap.timeline()
+          .to(weaponWrapper, { y: -25, scale: 0.9, rotate: -15, duration: 0.08, ease: "power1.out", transformOrigin: "center" })
+          .to(weaponWrapper, { y: 35, scale: 1.3, rotate: 15, duration: 0.1, ease: "power3.in", transformOrigin: "center" })
+          .to(weaponWrapper, { y: 0, scale: 1, rotate: 0, duration: 0.35, ease: "back.out(1.2)", transformOrigin: "center" });
+      }
+    }
+
+    // Trigger full screen weapon silhouette swoop overlay animation
     const overlay = slashOverlayRef.current;
     if (!overlay) return;
 
-    const line = overlay.querySelector(".slash-line");
-    const flash = overlay.querySelector(".slash-flash");
+    const weaponAvatar = overlay.querySelector(".slashing-weapon-avatar") as HTMLElement;
+    if (!weaponAvatar) return;
 
-    // Play click slash animation
-    gsap.killTweensOf([overlay, line, flash]);
+    // Grab the SVG of the clicked weapon and copy its HTML structure dynamically to avoid async state delays
+    const originalSvg = cardEl.querySelector(".weapon-animation-wrapper svg");
+    if (originalSvg) {
+      weaponAvatar.innerHTML = originalSvg.outerHTML;
+    }
+
+    // Play click slash animation (only weapon silhouette, no red line)
+    gsap.killTweensOf([overlay, weaponAvatar]);
 
     gsap.set(overlay, { display: "flex", opacity: 1 });
-    // eslint-disable-next-line react-hooks/purity
-    gsap.set(line, { scaleX: 0, rotate: (Math.random() - 0.5) * 30 });
-    gsap.set(flash, { opacity: 0 });
+    gsap.set(weaponAvatar, { opacity: 0, scale: 0.4, rotate: 0, x: -300, y: 0, transformOrigin: "center" });
 
     const tl = gsap.timeline({
       onComplete: () => {
         gsap.set(overlay, { display: "none" });
+        weaponAvatar.innerHTML = ""; // Clear content
       },
     });
 
-    tl.to(line, {
-      scaleX: 1.5,
+    tl.to(weaponAvatar, {
+      opacity: 0.95,
+      scale: 1.4,
+      x: 0,
+      y: 0,
       duration: 0.25,
-      ease: "power4.in",
+      ease: "power2.out",
+      transformOrigin: "center",
     })
-      .to(flash, {
-        opacity: 1,
-        duration: 0.1,
-      })
-      .to(overlay, {
-        opacity: 0,
-        duration: 0.3,
-        ease: "power2.out",
-      });
+    .to(weaponAvatar, {
+      x: 300,
+      opacity: 0,
+      scale: 1.6,
+      duration: 0.25,
+      ease: "power2.in",
+      transformOrigin: "center",
+    })
+    .to(overlay, {
+      opacity: 0,
+      duration: 0.2,
+      ease: "power2.out",
+    }, "-=0.1");
   };
 
   return (
@@ -198,14 +260,15 @@ export function Skills() {
       ref={containerRef}
       className="relative w-full min-h-screen py-24 px-6 md:px-16 bg-[#050505] border-b border-gray-900 select-none overflow-hidden"
     >
-      {/* Visual Slash Overlay */}
+      {/* Visual Slash Overlay (Only shows weapon avatar) */}
       <div
         ref={slashOverlayRef}
-        className="fixed inset-0 w-full h-full pointer-events-none z-[999] hidden items-center justify-center bg-black/10"
+        className="fixed inset-0 w-full h-full pointer-events-none z-[999] hidden items-center justify-center bg-black/25"
       >
-        <div className="slash-flash absolute inset-0 bg-white/20 opacity-0 pointer-events-none" />
-        <div className="slash-line w-[150%] h-[15px] bg-[#ff003c] shadow-[0_0_40px_#ff003c] origin-center transform -rotate-12 pointer-events-none scale-x-0" />
+        {/* Large Glowing Silhouette of the specific clicked weapon */}
+        <div className="slashing-weapon-avatar absolute w-80 h-80 text-[#ff003c] drop-shadow-[0_0_25px_#ff003c] pointer-events-none opacity-0 transform" />
       </div>
+
 
       <div className="max-w-7xl mx-auto relative z-10">
         <SectionHeading
@@ -226,7 +289,7 @@ export function Skills() {
                 className="group relative"
               >
                 <Card
-                  onClick={() => handleWeaponClick(weapon)}
+                  onClick={() => handleWeaponClick(weapon, index)}
                   borderAccent={isActive ? "red" : "none"}
                   className={`flex flex-col h-[400px] justify-between transition-all duration-500 cursor-pointer ${
                     isActive
@@ -245,13 +308,15 @@ export function Skills() {
                   {/* Weapon Graphic Area */}
                   <div className="flex items-center justify-center flex-grow py-6 relative">
                     <div
-                      className={`w-32 h-32 flex items-center justify-center text-gray-500 transition-all duration-500 group-hover:text-[#ff003c] group-hover:scale-110 group-hover:rotate-6 ${
+                      className={`weapon-svg-container w-32 h-32 flex items-center justify-center text-gray-500 transition-all duration-500 group-hover:text-[#ff003c] group-hover:scale-110 group-hover:rotate-6 ${
                         isActive ? "text-[#ff003c] drop-shadow-[0_0_15px_#ff003c]" : "drop-shadow-[0_0_8px_black]"
                       }`}
                     >
-                      <svg viewBox="0 0 500 500" className="w-full h-full">
-                        {weapon.svgPath}
-                      </svg>
+                      <div className="weapon-animation-wrapper w-full h-full flex items-center justify-center">
+                        <svg viewBox="0 0 500 500" className="w-full h-full">
+                          {weapon.svgPath}
+                        </svg>
+                      </div>
                     </div>
 
                     {/* Interactive swing animations inside the card */}

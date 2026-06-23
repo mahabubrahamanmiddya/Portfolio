@@ -5,7 +5,7 @@ interface CardProps {
   className?: string;
   hoverEffect?: boolean;
   borderAccent?: "red" | "purple" | "none";
-  onClick?: () => void;
+  onClick?: (event: React.MouseEvent<HTMLDivElement>) => void;
 }
 
 export const Card: React.FC<CardProps> = ({

@@ -6,21 +6,23 @@ import { usePathname } from "next/navigation";
 import { Menu, X, Swords } from "lucide-react";
 
 const NAV_LINKS = [
-  { label: "Home", href: "/" },
-  { label: "Profile", href: "/profile" },
-  { label: "Weapons", href: "/weapons" },
-  { label: "Levels", href: "/levels" },
-  { label: "Alliance", href: "/alliance" },
-  { label: "Medals", href: "/medals" },
-  { label: "Journal", href: "/journal" },
-  { label: "Gear", href: "/gear" },
-  { label: "Stats", href: "/stats" },
-  { label: "Duel", href: "/duel" },
+  { label: "Home", href: "/#hero", hash: "hero" },
+  { label: "Profile", href: "/#about", hash: "about" },
+  { label: "Weapons", href: "/#skills", hash: "skills" },
+  { label: "Levels", href: "/#projects", hash: "projects" },
+  { label: "Experience", href: "/#experience", hash: "experience" },
+  { label: "Alliance", href: "/#testimonials", hash: "testimonials" },
+  { label: "Medals", href: "/#certifications", hash: "certifications" },
+  { label: "Journal", href: "/#blog", hash: "blog" },
+  { label: "Gear", href: "/#tools", hash: "tools" },
+  { label: "Stats", href: "/#github", hash: "github" },
+  { label: "Duel", href: "/#contact", hash: "contact" },
 ];
 
 export const Navbar: React.FC = () => {
   const [isOpen, setIsOpen] = useState(false);
   const [isScrolled, setIsScrolled] = useState(false);
+  const [activeSection, setActiveSection] = useState("hero");
   const pathname = usePathname();
 
   useEffect(() => {
@@ -31,6 +33,47 @@ export const Navbar: React.FC = () => {
     window.addEventListener("scroll", handleScroll);
     return () => window.removeEventListener("scroll", handleScroll);
   }, []);
+
+  useEffect(() => {
+    if (pathname !== "/") return;
+
+    const sections = NAV_LINKS.map((link) => link.hash);
+
+    const observerOptions = {
+      root: null,
+      rootMargin: "-30% 0px -60% 0px",
+      threshold: 0,
+    };
+
+    const observerCallback = (entries: IntersectionObserverEntry[]) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) {
+          setActiveSection(entry.target.id);
+        }
+      });
+    };
+
+    const observer = new IntersectionObserver(observerCallback, observerOptions);
+
+    sections.forEach((id) => {
+      const el = document.getElementById(id);
+      if (el) observer.observe(el);
+    });
+
+    return () => {
+      sections.forEach((id) => {
+        const el = document.getElementById(id);
+        if (el) observer.unobserve(el);
+      });
+    };
+  }, [pathname]);
+
+  const isLinkActive = (link: typeof NAV_LINKS[0]) => {
+    if (pathname === "/") {
+      return activeSection === link.hash;
+    }
+    return pathname === link.href.split("#")[0];
+  };
 
   return (
     <header className="fixed top-0 left-0 right-0 z-50 transition-all duration-300">
@@ -65,7 +108,7 @@ export const Navbar: React.FC = () => {
                 href={link.href}
                 onClick={() => setIsOpen(false)}
                 className={`text-xs font-semibold tracking-[0.15em] font-epic uppercase transition-all duration-300 relative py-1.5 px-2.5 rounded hover:text-[#ff003c] ${
-                  pathname === link.href
+                  isLinkActive(link)
                     ? "text-[#ff003c] bg-[#170404] border border-[#ff003c]/35 shadow-[0_0_10px_rgba(255,0,60,0.15)]"
                     : "text-gray-400 hover:bg-white/5"
                 }`}
@@ -113,7 +156,7 @@ export const Navbar: React.FC = () => {
                 href={link.href}
                 onClick={() => setIsOpen(false)}
                 className={`text-xs font-semibold tracking-widest font-epic uppercase py-3 px-4 rounded-lg transition-all ${
-                  pathname === link.href
+                  isLinkActive(link)
                     ? "bg-[#170404] text-[#ff003c] border border-[#ff003c]/30 shadow-[0_0_10px_rgba(255,0,60,0.1)]"
                     : "text-gray-400 hover:bg-white/5"
                 }`}
