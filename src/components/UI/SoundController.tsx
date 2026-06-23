@@ -115,6 +115,11 @@ export function SoundController() {
       ctx.resume();
     }
 
+    synthesizeSlash(ctx);
+  }, [isPlaying]);
+
+  // Standalone slash synthesizer helper
+  const synthesizeSlash = (ctx: AudioContext) => {
     // 1. Noise Generator for Slash friction
     const bufferSize = 0.5 * ctx.sampleRate;
     const noiseBuffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
@@ -156,7 +161,7 @@ export function SoundController() {
     pingGain.connect(ctx.destination);
     ping.start();
     ping.stop(ctx.currentTime + 0.2);
-  }, [isPlaying]);
+  };
 
   // Toggle Play / Mute
   const toggleSound = async () => {
@@ -183,6 +188,34 @@ export function SoundController() {
       mainGain.current?.gain.exponentialRampToValueAtTime(0.7, ctx.currentTime + 1.0);
     }
   };
+
+  // Listen to custom introComplete event to automatically start synthesizer music
+  useEffect(() => {
+    const handleIntroComplete = async () => {
+      if (!audioCtxRef.current) {
+        initSynth();
+      }
+      
+      const ctx = audioCtxRef.current!;
+      if (ctx.state === "suspended") {
+        await ctx.resume();
+      }
+
+      setIsPlaying(true);
+
+      // Fade in background audio smoothly
+      mainGain.current?.gain.setValueAtTime(0.001, ctx.currentTime);
+      mainGain.current?.gain.exponentialRampToValueAtTime(0.7, ctx.currentTime + 1.0);
+
+      // Play the dramatic slash sound
+      synthesizeSlash(ctx);
+    };
+
+    window.addEventListener("introComplete", handleIntroComplete);
+    return () => {
+      window.removeEventListener("introComplete", handleIntroComplete);
+    };
+  }, []);
 
   // Global Click Event Listener to Trigger Sword Whoosh
   useEffect(() => {
@@ -225,3 +258,4 @@ export function SoundController() {
     </button>
   );
 }
+export default SoundController;

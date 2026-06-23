@@ -110,66 +110,88 @@ export function Hero() {
     render();
 
     // 2. GSAP Entrance Animation
-    const tl = gsap.timeline();
+    const runEntranceAnimation = () => {
+      const tl = gsap.timeline();
 
-    // Reset initial states
-    gsap.set(slashLineRef.current, { scaleX: 0, opacity: 0 });
-    gsap.set(titleRef.current, { clipPath: "inset(0 100% 0 0)" });
-    gsap.set(subtitleRef.current, { opacity: 0, y: 30 });
-    gsap.set(ctaRef.current, { opacity: 0, scale: 0.8 });
-    gsap.set(warriorRef.current, { opacity: 0, scale: 0.9, x: 100 });
+      // Reset initial states
+      gsap.set(slashLineRef.current, { scaleX: 0, opacity: 0 });
+      gsap.set(titleRef.current, { clipPath: "inset(0 100% 0 0)" });
+      gsap.set(subtitleRef.current, { opacity: 0, y: 30 });
+      gsap.set(ctaRef.current, { opacity: 0, scale: 0.8 });
+      gsap.set(warriorRef.current, { opacity: 0, scale: 0.9, x: 100 });
 
-    tl.to(warriorRef.current, {
-      opacity: 1,
-      scale: 1,
-      x: 0,
-      duration: 1.5,
-      ease: "power3.out",
-    })
-      .to(
-        slashLineRef.current,
-        {
-          scaleX: 1,
-          opacity: 1,
-          duration: 0.4,
-          ease: "power2.inOut",
-        },
-        "-=0.8"
-      )
-      .to(slashLineRef.current, {
-        x: "100%",
-        duration: 0.6,
-        ease: "power3.inOut",
+      tl.to(warriorRef.current, {
+        opacity: 1,
+        scale: 1,
+        x: 0,
+        duration: 1.5,
+        ease: "power3.out",
       })
-      .to(
-        titleRef.current,
-        {
-          clipPath: "inset(0 0% 0 0)",
-          duration: 0.8,
-          ease: "power3.out",
-        },
-        "-=0.6"
-      )
-      .to(
-        subtitleRef.current,
-        {
-          opacity: 1,
-          y: 0,
-          duration: 0.8,
-          ease: "power3.out",
-        },
-        "-=0.4"
-      )
-      .to(
-        ctaRef.current,
-        {
-          opacity: 1,
-          scale: 1,
+        .to(
+          slashLineRef.current,
+          {
+            scaleX: 1,
+            opacity: 1,
+            duration: 0.4,
+            ease: "power2.inOut",
+          },
+          "-=0.8"
+        )
+        .to(slashLineRef.current, {
+          x: "100%",
           duration: 0.6,
-          ease: "back.out(1.7)",
-        },
-        "-=0.3"
-      );
+          ease: "power3.inOut",
+        })
+        .to(
+          titleRef.current,
+          {
+            clipPath: "inset(0 0% 0 0)",
+            duration: 0.8,
+            ease: "power3.out",
+          },
+          "-=0.6"
+        )
+        .to(
+          subtitleRef.current,
+          {
+            opacity: 1,
+            y: 0,
+            duration: 0.8,
+            ease: "power3.out",
+          },
+          "-=0.4"
+        )
+        .to(
+          ctaRef.current,
+          {
+            opacity: 1,
+            scale: 1,
+            duration: 0.6,
+            ease: "back.out(1.7)",
+          },
+          "-=0.3"
+        );
+    };
+
+    // Check if intro is complete
+    const isIntroComplete = (window as typeof window & { introComplete?: boolean }).introComplete;
+    
+    if (isIntroComplete) {
+      runEntranceAnimation();
+    } else {
+      // Set initial states hidden
+      gsap.set(slashLineRef.current, { scaleX: 0, opacity: 0 });
+      gsap.set(titleRef.current, { clipPath: "inset(0 100% 0 0)" });
+      gsap.set(subtitleRef.current, { opacity: 0, y: 30 });
+      gsap.set(ctaRef.current, { opacity: 0, scale: 0.8 });
+      gsap.set(warriorRef.current, { opacity: 0, scale: 0.9, x: 100 });
+
+      const handleIntroComplete = () => {
+        runEntranceAnimation();
+        window.removeEventListener("introComplete", handleIntroComplete);
+      };
+      window.addEventListener("introComplete", handleIntroComplete);
+    }
 
     return () => {
       window.removeEventListener("resize", resize);
