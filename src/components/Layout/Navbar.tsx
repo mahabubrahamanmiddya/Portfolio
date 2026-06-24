@@ -3,7 +3,7 @@
 import React, { useState, useEffect } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Menu, X, Swords } from "lucide-react";
+import { Menu, X } from "lucide-react";
 
 const NAV_LINKS = [
   { label: "Home", href: "/#hero", hash: "hero" },
@@ -86,17 +86,38 @@ export const Navbar: React.FC = () => {
       >
         <div className="max-w-7xl mx-auto px-6 md:px-8 flex justify-between items-center">
           {/* Logo / Title */}
-          <div className="flex items-center gap-3 select-none">
-            <div className="w-10 h-10 rounded-lg bg-gradient-to-br from-[#ff003c] to-[#9d00ff] flex items-center justify-center text-white shadow-[0_0_15px_rgba(255,0,60,0.4)]">
-              <Swords className="w-5 h-5 animate-pulse" />
-            </div>
-            <div className="flex flex-col">
-              <span className="font-extrabold text-xl text-white tracking-[0.1em] leading-none font-epic text-neon-glow-red">
-                MAHABUB
-              </span>
-              <span className="text-[9px] text-gray-400 font-bold tracking-[0.15em] leading-tight mt-0.5 uppercase">
-                R. MIDDYA
-              </span>
+          <div className="flex items-center select-none">
+            <div className="w-10 h-10 rounded-lg bg-gradient-to-br from-[#ff003c]/15 to-[#9d00ff]/15 border border-[#ff003c]/35 flex items-center justify-center text-white shadow-[0_0_15px_rgba(255,0,60,0.3)] hover:scale-105 transition-all duration-300">
+              <svg viewBox="0 0 100 100" className="w-6 h-6 filter drop-shadow-[0_0_6px_rgba(255,0,60,0.5)]" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <defs>
+                  <linearGradient id="leftLegGrad" x1="0%" y1="100%" x2="100%" y2="0%">
+                    <stop offset="0%" stopColor="#ff003c" />
+                    <stop offset="100%" stopColor="#ff5a00" />
+                  </linearGradient>
+                  <linearGradient id="rightLegGrad" x1="100%" y1="100%" x2="0%" y2="0%">
+                    <stop offset="0%" stopColor="#9d00ff" />
+                    <stop offset="100%" stopColor="#3700ff" />
+                  </linearGradient>
+                  <linearGradient id="centerKunaiGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                    <stop offset="0%" stopColor="#ffffff" />
+                    <stop offset="50%" stopColor="#e2e8f0" />
+                    <stop offset="100%" stopColor="#94a3b8" />
+                  </linearGradient>
+                  <linearGradient id="ringGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                    <stop offset="0%" stopColor="#ff003c" stopOpacity="0.4" />
+                    <stop offset="100%" stopColor="#9d00ff" stopOpacity="0.4" />
+                  </linearGradient>
+                </defs>
+                <circle cx="50" cy="50" r="44" stroke="url(#ringGrad)" strokeWidth="1.5" strokeDasharray="28 10 12 10" strokeLinecap="round" />
+                <path d="M12 12 L22 15 L15 22 Z" fill="#ff003c" opacity="0.6" />
+                <path d="M88 12 L78 15 L85 22 Z" fill="#9d00ff" opacity="0.6" />
+                <path d="M12 88 L22 85 L15 78 Z" fill="#ff003c" opacity="0.6" />
+                <path d="M88 88 L78 85 L85 78 Z" fill="#9d00ff" opacity="0.6" />
+                <path d="M 16 78 L 32 16 L 41 46 L 27 78 Z" fill="url(#leftLegGrad)" />
+                <path d="M 84 78 L 68 16 L 59 46 L 73 78 Z" fill="url(#rightLegGrad)" />
+                <path d="M 40 48 L 50 80 L 60 48 L 50 54 Z" fill="url(#centerKunaiGrad)" />
+                <line x1="50" y1="54" x2="50" y2="80" stroke="#050505" strokeWidth="1" opacity="0.5" />
+              </svg>
             </div>
           </div>
 
@@ -137,8 +158,37 @@ export const Navbar: React.FC = () => {
       >
         <div>
           <div className="flex justify-between items-center mb-10">
-            <div className="flex items-center gap-2">
-              <Swords className="w-5 h-5 text-[#ff003c]" />
+            <div className="flex items-center gap-2 select-none">
+              <svg viewBox="0 0 100 100" className="w-6 h-6 filter drop-shadow-[0_0_5px_rgba(255,0,60,0.5)]" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <defs>
+                  <linearGradient id="leftLegGradMob" x1="0%" y1="100%" x2="100%" y2="0%">
+                    <stop offset="0%" stopColor="#ff003c" />
+                    <stop offset="100%" stopColor="#ff5a00" />
+                  </linearGradient>
+                  <linearGradient id="rightLegGradMob" x1="100%" y1="100%" x2="0%" y2="0%">
+                    <stop offset="0%" stopColor="#9d00ff" />
+                    <stop offset="100%" stopColor="#3700ff" />
+                  </linearGradient>
+                  <linearGradient id="centerKunaiGradMob" x1="0%" y1="0%" x2="100%" y2="100%">
+                    <stop offset="0%" stopColor="#ffffff" />
+                    <stop offset="50%" stopColor="#e2e8f0" />
+                    <stop offset="100%" stopColor="#94a3b8" />
+                  </linearGradient>
+                  <linearGradient id="ringGradMob" x1="0%" y1="0%" x2="100%" y2="100%">
+                    <stop offset="0%" stopColor="#ff003c" stopOpacity="0.4" />
+                    <stop offset="100%" stopColor="#9d00ff" stopOpacity="0.4" />
+                  </linearGradient>
+                </defs>
+                <circle cx="50" cy="50" r="44" stroke="url(#ringGradMob)" strokeWidth="1.5" strokeDasharray="28 10 12 10" strokeLinecap="round" />
+                <path d="M12 12 L22 15 L15 22 Z" fill="#ff003c" opacity="0.6" />
+                <path d="M88 12 L78 15 L85 22 Z" fill="#9d00ff" opacity="0.6" />
+                <path d="M12 88 L22 85 L15 78 Z" fill="#ff003c" opacity="0.6" />
+                <path d="M88 88 L78 85 L85 78 Z" fill="#9d00ff" opacity="0.6" />
+                <path d="M 16 78 L 32 16 L 41 46 L 27 78 Z" fill="url(#leftLegGradMob)" />
+                <path d="M 84 78 L 68 16 L 59 46 L 73 78 Z" fill="url(#rightLegGradMob)" />
+                <path d="M 40 48 L 50 80 L 60 48 L 50 54 Z" fill="url(#centerKunaiGradMob)" />
+                <line x1="50" y1="54" x2="50" y2="80" stroke="#050505" strokeWidth="1" opacity="0.5" />
+              </svg>
               <span className="font-extrabold text-md tracking-wider font-epic text-white">MENU</span>
             </div>
             <button
