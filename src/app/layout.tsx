@@ -5,6 +5,7 @@ import Footer from "@/components/Layout/Footer";
 import { ShadowCursor } from "@/components/UI/ShadowCursor";
 import { IntroLoader } from "@/components/UI/IntroLoader";
 import { SoundController } from "@/components/UI/SoundController";
+import { SmoothScroller } from "@/components/UI/SmoothScroller";
 import "./globals.css";
 
 const medievalSharp = MedievalSharp({
@@ -52,6 +53,9 @@ export default function RootLayout({
       className={`${medievalSharp.variable} ${inter.variable} h-full antialiased dark`}
     >
       <body className="min-h-full flex flex-col bg-[#050505] text-[#f5f5f5] overflow-x-hidden">
+        {/* Smooth inertial scroller wrapper */}
+        <SmoothScroller />
+
         {/* Intro preloader screen */}
         <IntroLoader />
 

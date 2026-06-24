@@ -22,7 +22,6 @@ export function IntroLoader() {
   // Rotate loading text logs
   useEffect(() => {
     if (isLoaded) {
-      setStatusText("READY FOR COMBAT!");
       return;
     }
 
@@ -272,7 +271,7 @@ export function IntroLoader() {
           ref={statusRef}
           className="text-[10px] md:text-xs font-semibold font-epic tracking-[0.2em] text-gray-400 h-6 mb-4 uppercase transition-all duration-300"
         >
-          {statusText}
+          {isLoaded ? "READY FOR COMBAT!" : statusText}
         </div>
 
         {/* RPG-style charging progress bar */}
